@@ -33,6 +33,9 @@ revision = $1
 directory = project
 depth = 1
 EOF
+	if [ -n "${2:-}" ]; then
+		echo "diff_files = $2" >> project.wrap
+	fi
 	sh "$ACR_WRAP" project.wrap > Makefile
 }
 
@@ -82,4 +85,22 @@ if "$MAKE" > "$TEST_DIR/make.log" 2>&1; then
 	exit 1
 fi
 
-echo "acr-wrap: tags, hashes, branches, updates, reuse and fetch failures passed"
+git -C "$TEST_DIR/source" diff "$OLD_REVISION" "$NEW_REVISION" > change.patch
+generate v1 change.patch
+check_revision "$OLD_REVISION"
+test "$(cat project/content)" = new
+check_reuse "$OLD_REVISION"
+
+generate main change.patch
+if LC_ALL=C "$MAKE" > "$TEST_DIR/make.log" 2>&1; then
+	echo "Applying an already upstream patch unexpectedly succeeded"
+	exit 1
+fi
+if grep -Fq 'Assume -R?' "$TEST_DIR/make.log"; then
+	echo "patch asked whether to reverse an upstream change"
+	exit 1
+fi
+test "$(cat project/content)" = new
+test ! -f project/.git/acr-wrap-diff-files
+
+echo "acr-wrap: tags, hashes, branches, updates, reuse, fetch failures and patches passed"

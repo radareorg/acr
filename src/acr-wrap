@@ -83,7 +83,7 @@ if [ -n "$WRAP_patch_directory" ]; then
 	echo "	cp -rf packagefiles/${WRAP_patch_directory}/* ${WRAP_directory}"
 fi
 if [ -n "$WRAP_diff_files" ]; then
-	echo "	for a in $(echo "${WRAP_diff_files}" | tr "," " ") ; do echo \"patch -d ${WRAP_directory} -p1 < \$\$a\" ; patch -d ${WRAP_directory} -p1 < \$\$a || exit 1 ; done"
+	echo "	for a in $(echo "${WRAP_diff_files}" | tr "," " ") ; do echo \"patch -t -N -d ${WRAP_directory} -p1 < \$\$a\" ; patch -t -N -d ${WRAP_directory} -p1 < \$\$a || exit 1 ; done"
 	echo "	echo '${WRAP_diff_files}' > ${WRAP_directory}/.git/acr-wrap-diff-files"
 fi
 
